@@ -59,8 +59,12 @@ enum Fish {
     /// Rafael (Brasil), from the Fish Audio library.
     static let voiceId = "0ffee1af32254090b3630823baade12b"
     static let keysPage = URL(string: "https://fish.audio/app/api-keys/")!
-    /// Fish's free model ends on 30/11/2026; from 01/12 in Brasília the paid one, by the date.
-    static var model: String { Date() >= Date(timeIntervalSince1970: 1_796_094_000) ? "s2.1-pro" : "s2.1-pro-free" }
+    /// The free model first, the paid one when Fish refuses it. Fish announced the free model's
+    /// end for 30/11/2026, and 1.1.x switched by that date; on 02/12 the free one still answered
+    /// and the paid one gave 402 on an account without credit, so Rafael went silent. Fish decides,
+    /// not a date: the one that answered last is asked first.
+    static let models = ["s2.1-pro-free", "s2.1-pro"]
+    nonisolated(unsafe) static var working = 0
 
     private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -75,18 +79,30 @@ enum Fish {
                     continuation.finish(throwing: Voice.Failure(message: L("fish.noKey")))
                     return
                 }
-                var request = URLRequest(url: URL(string: "https://api.fish.audio/v1/tts/stream/with-timestamp")!)
-                request.httpMethod = "POST"
-                request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-                request.setValue(model, forHTTPHeaderField: "model")
-                request.httpBody = try? JSONSerialization.data(withJSONObject: [
-                    "text": text, "reference_id": voiceId, "format": "mp3", "mp3_bitrate": 64,
-                    "latency": "balanced", "prosody": ["speed": speed],
-                ] as [String: Any])
+                func request(_ model: String) -> URLRequest {
+                    var request = URLRequest(url: URL(string: "https://api.fish.audio/v1/tts/stream/with-timestamp")!)
+                    request.httpMethod = "POST"
+                    request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+                    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                    request.setValue(model, forHTTPHeaderField: "model")
+                    request.httpBody = try? JSONSerialization.data(withJSONObject: [
+                        "text": text, "reference_id": voiceId, "format": "mp3", "mp3_bitrate": 64,
+                        "latency": "balanced", "prosody": ["speed": speed],
+                    ] as [String: Any])
+                    return request
+                }
                 do {
-                    let (bytes, response) = try await session.bytes(for: request)
-                    let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    let first = working
+                    var (bytes, response) = try await session.bytes(for: request(models[first]))
+                    var status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                    // A refused model (no credit, gone, unknown) gets the other one; a wrong key or a
+                    // busy Fish would answer the same for both.
+                    if [400, 402, 404, 422].contains(status) {
+                        let other = (first + 1) % models.count
+                        (bytes, response) = try await session.bytes(for: request(models[other]))
+                        status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                        if status == 200 { working = other }
+                    }
                     guard status == 200 else { throw Voice.Failure(message: message(forStatus: status)) }
                     var sentAudio = false
                     // Server-Sent Events: each `data:` line holds a piece of the MP3 and the latest

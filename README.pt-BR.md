@@ -60,7 +60,7 @@ Na primeira leitura o app baixa a voz uma vez (58 MB). O modelo é da Gradium, c
 2. Abra as [chaves de API](https://fish.audio/app/api-keys/) e crie uma.
 3. Cole a chave em **Voz**.
 
-O modelo grátis do Fish termina em 30/11/2026; depois, o uso é cobrado pelo Fish, na sua conta.
+O app pede primeiro o modelo grátis do Fish (`s2.1-pro-free`, anunciado para terminar em 30/11/2026, mas ainda respondendo em dezembro) e só usa o pago quando o Fish recusa o grátis; o pago é cobrado na sua conta.
 
 ## Privacidade: o que vai para onde
 

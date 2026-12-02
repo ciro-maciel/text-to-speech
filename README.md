@@ -60,7 +60,7 @@ On the first reading the app downloads the voice once (58 MB). The model is Grad
 2. Open [API keys](https://fish.audio/app/api-keys/) and create one.
 3. Paste the key in **Voice**.
 
-Fish's free model ends on 30 November 2026; after that Fish bills the use to your account.
+The app asks Fish's free model first (`s2.1-pro-free`, announced to end on 30 November 2026 but still answering in December) and the paid one only when Fish refuses the free one; the paid one bills your account.
 
 ## Privacy: what goes where
 

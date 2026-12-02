@@ -39,7 +39,7 @@
 "fish.step2" = "Abra a página de chaves de API e clique em criar uma chave nova.";
 "fish.step3" = "Copie a chave, cole no campo acima e aperte Enter. Ela fica nas Chaves do macOS, só neste Mac.";
 "fish.openKeys" = "Abrir as chaves do Fish";
-"fish.note" = "O texto de cada trecho vai direto do seu Mac para o Fish Audio, na sua conta. O modelo grátis do Fish termina em 30/11/2026; depois, o uso é cobrado pelo Fish, na sua conta, pelo preço dele.";
+"fish.note" = "O texto de cada trecho vai direto do seu Mac para o Fish Audio, na sua conta. O app usa o modelo grátis do Fish enquanto o Fish oferecer; só quando ele recusa usa o pago, cobrado na sua conta pelo preço do Fish.";
 "phonon.steps.title" = "Como ligar o Davi, que roda no seu Mac";
 "phonon.step1" = "Crie uma conta grátis em huggingface.co (ou entre na sua).";
 "phonon.step2" = "Abra a página do modelo Phonon em português e peça acesso. A aprovação é automática.";
